@@ -27,7 +27,7 @@ namespace LoginSecurityMonitoringV2
 
                 /// Deserialize the JSON content into a list of LoginAttempt objects
                 var attempt = JsonSerializer.Deserialize<List<LoginAttempt>>(jsonContent);
-                 return attempt ?? new List<LoginAttempt>();
+                return attempt ?? new List<LoginAttempt>();
 
             }
             /// Catching any exceptions that may occur during file reading or deserialization
@@ -51,6 +51,7 @@ namespace LoginSecurityMonitoringV2
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in saving txt file: {ex.Message}");
+            }
         }
     }
 }

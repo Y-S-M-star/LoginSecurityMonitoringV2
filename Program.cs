@@ -55,16 +55,79 @@ namespace LoginSecurityMonitoringV2
                         }
                         break;
                     case "4":
+                        if (attempts.Count == 0)
+                        {
+                            Console.WriteLine("[alaret]: there is no data to organise ");
+
+                        }
+                        else
+                        {
+                            // aplayin the algorithim of organisatin 
+                            SecurityAnalyzer.SortAttemptsByUsername(attempts);
+                            Console.WriteLine("[secced]: the login attempt has been orgnised");
+
+                            // prisan the data
+                            foreach (var item in attempts)
+                            {
+                                Console.WriteLine(item.ToString());
+                            }
+
+                        }
+                        break;
+
+                    case "5":
+                        if (attempts.Count == 0)
+                        {
+                            Console.WriteLine("[alaret]: the list is empty");
+                        }
+                        else
+                        {
+                            Console.WriteLine("\n---list of all login attempt ---");
+                            foreach (var item in attempts)
+                            {
+                                Console.WriteLine(item.ToString());
+                            }
+                        }
+                        break;
+
+                    case "6":
+                        Console.WriteLine(" ading new security rule");
+                        Console.WriteLine("enter name of the user you want to follow: ");
+                        string keyword = Console.ReadLine();
+
+                        SecurityAnalyzer.AddCustomRule(allAttempts =>
+                        {
+                            int count = 0;
+                            foreach (var a in allAttempts)
+                            {
+                                if (a.Username.Contains(keyword, StringComparison.OrdinalIgnoreCase)) count++;
+                            }
+                            if (count > 0) return $"detacted {count} attempt incloud the key word {keyword}";
+                            return null;
+                        });
+
+                        Console.WriteLine("secced : teh new rule has beed add");
+
+                        break;
+
+
+
+
+                    case "7":
                         exit = true;
                         break;
                     default:
                         Console.WriteLine("Invalid choice. Please try again.");
                         break;
+
+                    
+
                 
                 }
 
             }
         }
+
 
         private static void CodeWriteLine(string text)
         {

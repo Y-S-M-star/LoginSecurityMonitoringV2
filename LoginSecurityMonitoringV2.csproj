@@ -45,6 +45,7 @@
   <ItemGroup>
     <Compile Include="FileHandler.cs" />
     <Compile Include="LoginAttempt.cs" />
+    <Compile Include="Menu.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SecurityAnalyzer.cs" />
