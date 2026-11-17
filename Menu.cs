@@ -18,7 +18,7 @@ namespace LoginSecurityMonitoringV2
         {
             jsonFilePath = jsonPath;
             logFilePath = logPath;
-            attempts = new List<loginAttempt>();
+            attempts = new List<LoginAttempt>();
 
         }
 
@@ -30,7 +30,7 @@ namespace LoginSecurityMonitoringV2
             {
                 Console.WriteLine(" YOUR LOGIN SECURITY MONITOR");
 
-                Console.WriteLine("chose the number of the opiration you want ")
+                Console.WriteLine("chose the number of the opiration you want ");
 
                 Console.WriteLine("1.SEARCH ATTEMPTS");
                 Console.WriteLine("2.SORT ATTEMPTS");
@@ -48,7 +48,7 @@ namespace LoginSecurityMonitoringV2
                         SearchData();
                         break;
                     case "2":
-                        SortData()
+                        SortData();
                             break;
                     case "3":
                         AddAttempt();
@@ -61,7 +61,7 @@ namespace LoginSecurityMonitoringV2
                         break;
                     case "6":
                         exit = true;
-                        Console.WriteLine(" thank you for trusting our system")
+                        Console.WriteLine(" thank you for trusting our system");
                         break;
 
                     default:
