@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Remoting.Messaging;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
@@ -38,15 +39,16 @@ namespace LoginSecurityMonitoringV2
             }
         }
 
-        public static void WroteLog(string logFilepath, string messge)
+        public static void WriteLog(string logFilepath, string message)
         {
             try
             {
-                using (StreamWriter writer = new StreamWriter(logFilepath, true)
+                using (StreamWriter writer = new StreamWriter(logFilepath, true))
                 {
                     writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}");
 
                 }
+
             }
             catch (Exception ex)
             {

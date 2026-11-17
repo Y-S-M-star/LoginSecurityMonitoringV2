@@ -20,6 +20,27 @@ namespace LoginSecurityMonitoringV2
             logFilePath = logPath;
             attempts = new List<LoginAttempt>();
 
+            AutoLoadAndAnalyseData();
+
+        }
+
+        public void AutoLoadAndAnalyseData()
+        {
+            attempts = FileHandler.LoadJsonData(jsonFilePath);
+
+            if (attempts.Count > 0)
+            {
+                Console.WriteLine($"Succefully auto-loaded {attempts.Count} login records.");
+
+                // runing the automatic analyses
+                Console.WriteLine("DATA ANALYSIS ...");
+                SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
+                Console.WriteLine("");
+            }
+            else
+            {
+                Console.WriteLine("NO RECORD FOUND");
+            }
         }
 
         public void Start()
@@ -86,6 +107,69 @@ namespace LoginSecurityMonitoringV2
                 string searchUser = Console.ReadLine();
 
                 var searchResults = SecurityAnalyzer.SearchByUsername(attempts, searchUser);
+
+            }
+        }
+
+        private void SortData()
+        {
+            if (attempts.Count == 0)
+            {
+                Console.WriteLine(" there is no data found ");
+            }
+            else
+            {
+                SecurityAnalyzer.SortAttemptsByUesrname(attempts);
+                Console.WriteLine("attempts successfuly sorted");
+            }
+        }
+
+        private void AddAttempt()
+        {
+            Console.WriteLine("--add a new login attempts --");
+            Console.WriteLine(" user name");
+            string Username = Console.ReadLine();
+
+            Console.WriteLine(" IP addres");
+            string IpAddress = Console.ReadLine();
+
+            Console.WriteLine(" success (true/ false)");
+            bool IsSuccess = bool.Parse(Console.ReadLine());
+
+            // create a new object to add to the list 
+            LoginAttempt newAtt = new LoginAttempt(Username, DateTime.Now, IpAddress, IsSuccess);
+            attempts.Add(newAtt);
+
+            Console.WriteLine("new attepmt added ");
+        }
+
+
+        private void sReport()
+        {
+            if (attempts.Count == 0)
+            {
+                Console.WriteLine("No data available ");
+
+            }
+            else
+            {
+                SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
+            }
+        }
+
+        private void vAttempts()
+        {
+            if (attempts.Count == 0)
+            {
+                Console.WriteLine("no data availble");
+            }
+            else
+            {
+                Console.WriteLine("\n all lohin attempts ...");
+                foreach(var item in attempts)
+                {
+                    Console.WriteLine(item.ToString());
+                }
 
             }
         }

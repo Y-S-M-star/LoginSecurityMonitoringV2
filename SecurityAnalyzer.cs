@@ -9,11 +9,11 @@ namespace LoginSecurityMonitoringV2
     internal class SecurityAnalyzer
     {
         // List to hold custom rules for security analysis
-        private static List<Func<List<LoginAttempt>, string>> customPoles = new List<Func<List<LoginAttempt>, string>>();
+        private static List<Func<List<LoginAttempt>, string>> customRules = new List<Func<List<LoginAttempt>, string>>();
         // Method to add a custom rule for security analysis
         public static void AddCustomRule(Func<List<LoginAttempt>, string> newRule)
         {
-            customPoles.Add(newRule);
+            customRules.Add(newRule);
         }
         public static void AnalyzeLoginAttempts(List<LoginAttempt> loginAttempts, string logFilePath)
         {
@@ -26,7 +26,7 @@ namespace LoginSecurityMonitoringV2
 
             foreach (var attempt in loginAttempts)
             {
-                if (!attempt.IsSuccessfulul)
+                if (!attempt.IsSuccessful)
                 {
                     if (failedAttemptsCount.ContainsKey(attempt.Username))
                     {
@@ -48,7 +48,7 @@ namespace LoginSecurityMonitoringV2
                     alertFound = true;
                     string msg = $"ALERT [DANGER LEVEL 1 ] : User '{kvp.Key}' has {kvp.Value} failed login attempts.";
                     Console.WriteLine(msg);
-                    FileHandler.WriteToLogFile(logFilePath, msg);
+                    FileHandler.WriteLog(logFilePath, msg);
                 }
 
             }
@@ -59,9 +59,9 @@ namespace LoginSecurityMonitoringV2
                 if (failedAttemptsCount[userkey] >= 3)
                 {
                     bool successfulAfterFailed = false;
-                    foreach (var att in attempts)
+                    foreach (var att in loginAttempts)
                     {
-                        if (att.Username.Equals(userkey, StringComparison.OrdinalIgnoreCase) && att.IsSuccessfulul)
+                        if (att.Username.Equals(userkey, StringComparison.OrdinalIgnoreCase) && att.IsSuccessful)
                         {
                             successfulAfterFailed = true;
                             break;
@@ -73,7 +73,7 @@ namespace LoginSecurityMonitoringV2
                         alertFound = true;
                         string msg = $"ALERT [DANGER LEVEL 2 ] : User '{userkey}' had successful login attempts after {failedAttemptsCount[userkey]} failed attempts.";
                         Console.WriteLine(msg);
-                        FileHandler.WriteToLogFile(logFilePath, msg);
+                        FileHandler.WriteLog(logFilePath, msg);
                     }
                 }
             }
@@ -81,30 +81,28 @@ namespace LoginSecurityMonitoringV2
             //rule 3: more then 10 failed or from the same ip address
 
             Dictionary<string, int> ipCounts = new Dictionary<string, int>();
-            foreach (var att in attempts)
+            foreach (var att in loginAttempts)
             {
                 if (!string.IsNullOrEmpty(att.IpAddress))
                 {
                     if (ipCounts.ContainsKey(att.IpAddress))
+                    {
                         ipCounts[att.IpAddress]++;
+                    }
                     else
+                    {
                         ipCounts[att.IpAddress] = 1;
+                    }
+                        
                 }
                 
-            }
-            foreach(var ipkvp in ipCounts)
-            {
-                if (ipkvp.IpAddressCountCheck(ipkvp.Value))
-                {
-                    // not completed 
-                }
             }
             foreach (var ipKvp in ipCounts)
             {
                 if (ipKvp.Value > 10)
                 {
                     alertFound = true;
-                    string msg = $"[danger level-3]: User '{ipKvp}' had 10 or more login attempt ({ipKvp.Value}) ";
+                    string msg = $"[danger level-3]: IP address '{ipKvp.Key}' had more than 10 login attempts ({ipKvp.Value}).";
                     Console.WriteLine(msg);
                     FileHandler.WriteLog(logFilePath, msg);
 
@@ -112,12 +110,12 @@ namespace LoginSecurityMonitoringV2
             }
 
             // runing the custumr rules 
-            if (AddCustomRule.Count > 0)
+            if (customRules.Count > 0)
             {
                 Console.WriteLine("\n--- aplaying the customais rules---");
                 foreach (var rule in customRules)
                 {
-                    string customResult = rule(attempts);
+                    string customResult = rule(loginAttempts);
                     if (!string.IsNullOrEmpty(customResult))
                     {
                         alertFound = true;
@@ -127,12 +125,16 @@ namespace LoginSecurityMonitoringV2
                     }
 
                 }
+                
             }
 
             if (!alertFound)
             {
-                Console.WriteLine(" No suspicious activity wa detacted on the cureent security rules ")
+                Console.WriteLine(" No suspicious activity wa detacted on the cureent security rules ");
             }
+
+        }
+
 
         // linear search algorithm 
         public static List<LoginAttempt> SearchByUsername(List<LoginAttempt> attempts, string targeUesername)
@@ -167,5 +169,7 @@ namespace LoginSecurityMonitoringV2
                 }
             }
         }
+
+        
     }
 }

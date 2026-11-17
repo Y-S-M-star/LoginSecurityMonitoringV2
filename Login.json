@@ -3,30 +3,30 @@
     "Username": "admin",
     "Timestamp": "2026-06-01T08:30:00",
     "IpAddress": "192.168.1.10",
-    "IsSuccess": false
+    "IsSuccessful": false
   },
   {
     "Username": "admin",
     "Timestamp": "2026-06-01T08:31:00",
     "IpAddress": "192.168.1.10",
-    "IsSuccess": false
+    "IsSuccessful": false
   },
   {
     "Username": "admin",
     "Timestamp": "2026-06-01T08:32:00",
     "IpAddress": "192.168.1.10",
-    "IsSuccess": false
+    "IsSuccessful": false
   },
   {
     "Username": "admin",
     "Timestamp": "2026-06-01T08:35:00",
     "IpAddress": "192.168.1.10",
-    "IsSuccess": true
+    "IsSuccessful": true
   },
   {
     "Username": "john_doe",
     "Timestamp": "2026-06-01T09:00:00",
     "IpAddress": "10.0.0.5",
-    "IsSuccess": true
+    "IsSuccessful": true
   }
 ]
