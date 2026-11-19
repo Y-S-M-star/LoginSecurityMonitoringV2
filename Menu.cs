@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -74,13 +75,16 @@ namespace LoginSecurityMonitoringV2
                     case "3":
                         AddAttempt();
                         break;
-                    case "4":
+                    case "4";
+                        upDateData();
+                            break;
+                    case "5":
                         sReport();
                         break;
-                    case "5":
+                    case "6":
                         vAttempts();
                         break;
-                    case "6":
+                    case "7":
                         exit = true;
                         Console.WriteLine(" thank you for trusting our system");
                         break;
@@ -121,26 +125,62 @@ namespace LoginSecurityMonitoringV2
             {
                 SecurityAnalyzer.SortAttemptsByUesrname(attempts);
                 Console.WriteLine("attempts successfuly sorted");
+
+                foreach (var item in attempts)
+                {
+                    Console.WriteLine(item.ToString());
+                }
+                Console.WriteLine("\n do you went to save the sorted attempts to txt file? y/n");
+                string saveChoice = Console.ReadLine()?.Trim().ToLower();
+                if (saveChoice == "y")
+                {
+                    foreach (var item in attempts)
+                    {
+                        FileHandler.WriteLog(logFilePath, $"[SORTED ATTEMPT] {item}");
+                    }
+                    Console.WriteLine("Sorted attempts saved to the log file successfully.");
+                }
             }
         }
 
         private void AddAttempt()
         {
+           
             Console.WriteLine("--add a new login attempts --");
-            Console.WriteLine(" user name");
-            string Username = Console.ReadLine();
+            string addAnotherAttempt = "y";
 
-            Console.WriteLine(" IP addres");
-            string IpAddress = Console.ReadLine();
+            // lop for adding more then one attempt
 
-            Console.WriteLine(" success (true/ false)");
-            bool IsSuccess = bool.Parse(Console.ReadLine());
+            while (addAnotherAttempt == "y")
+            {
+                Console.WriteLine(" user name");
+                string Username = Console.ReadLine();
 
-            // create a new object to add to the list 
-            LoginAttempt newAtt = new LoginAttempt(Username, DateTime.Now, IpAddress, IsSuccess);
-            attempts.Add(newAtt);
+                Console.WriteLine(" IP addres");
+                string IpAddress = Console.ReadLine();
 
-            Console.WriteLine("new attepmt added ");
+                Console.WriteLine(" success (true/ false)");
+                bool IsSuccess = bool.Parse(Console.ReadLine());
+
+                // create a new object to add to the list 
+                LoginAttempt newAtt = new LoginAttempt(Username, DateTime.Now, IpAddress, IsSuccess);
+                attempts.Add(newAtt);
+                // coling method from filehandeler to save the new attempt in the json file 
+                FileHandler.SaveJsonData(jsonFilePath, attempts);
+                // confirming message
+                Console.WriteLine("new attepmt added ");
+
+                Console.WriteLine("add another one y/n");
+                addAnotherAttempt = Console.ReadLine()?.Trim().ToLower();
+                
+            }
+            // after finish the analys start
+            SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
+        }
+
+        private void upDateData()
+        {
+            
         }
 
 

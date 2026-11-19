@@ -39,6 +39,22 @@ namespace LoginSecurityMonitoringV2
             }
         }
 
+        public static void SaveJsonData(string filePath, List<LoginAttempt> attempts)
+        {
+            try
+            {
+                var options = new JsonSerializerOptions { WriteIndented = true };
+                string jsonContent = JsonSerializer.Serialize(attempts, options);
+                File.WriteAllText(filePath, jsonContent);
+
+            }
+            catch(Exception)
+            {
+                Console.WriteLine("ERROR the new attempts data not founded or not corect, tray again!");
+
+            }
+        }
+
         public static void WriteLog(string logFilepath, string message)
         {
             try
