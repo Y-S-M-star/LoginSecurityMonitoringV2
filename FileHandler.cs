@@ -25,7 +25,7 @@ namespace LoginSecurityMonitoringV2
 
                 // reading all the text in the file 
                 string jsonContent = File.ReadAllText(filePath);
-
+               
                 /// Deserialize the JSON content into a list of LoginAttempt objects
                 var attempt = JsonSerializer.Deserialize<List<LoginAttempt>>(jsonContent);
                 return attempt ?? new List<LoginAttempt>();
@@ -45,6 +45,7 @@ namespace LoginSecurityMonitoringV2
             {
                 var options = new JsonSerializerOptions { WriteIndented = true };
                 string jsonContent = JsonSerializer.Serialize(attempts, options);
+                //Console.WriteLine(jsonContent);
                 File.WriteAllText(filePath, jsonContent);
 
             }

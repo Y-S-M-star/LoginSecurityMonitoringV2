@@ -13,7 +13,7 @@ namespace LoginSecurityMonitoringV2
         {
 
             // files path
-         
+            //Console.WriteLine(AppDomain.CurrentDomain.BaseDirectory);
             string jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Login.json");
             string logFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "security_log.txt");
 

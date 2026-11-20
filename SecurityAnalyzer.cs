@@ -9,12 +9,45 @@ namespace LoginSecurityMonitoringV2
     internal class SecurityAnalyzer
     {
         // List to hold custom rules for security analysis
-        private static List<Func<List<LoginAttempt>, string>> customRules = new List<Func<List<LoginAttempt>, string>>();
         // Method to add a custom rule for security analysis
-        public static void AddCustomRule(Func<List<LoginAttempt>, string> newRule)
+        public class CustomRule
         {
-            customRules.Add(newRule);
+            public string Name { get; set; }
+            public Func<List<LoginAttempt>, string> RuleAction { get; set; }
+
+            public CustomRule(string name, Func<List<LoginAttempt>, string> ruleAction)
+            {
+                Name = name;
+                RuleAction = ruleAction;
+            }
         }
+
+        // list to hold custom rules 
+        private static List<CustomRule> customRules = new List<CustomRule>();
+
+        // method to add a custom rule with a name 
+        public static void AddCustomRule(string ruleName, Func<List<LoginAttempt>, string> newRule)
+        {
+            customRules.Add(new CustomRule(ruleName, newRule));
+        }
+
+        // method to get all custom rules
+        public static List<CustomRule> GetCustomRules()
+        {
+            return customRules;
+        }
+
+        // method to remove a custom rule
+        public static bool RemoveCustomRule(int index)
+        {
+            if (index >= 0 && index < customRules.Count)
+            {
+                customRules.RemoveAt(index);
+                return true;
+            }
+            return false;
+        }
+        
         public static void AnalyzeLoginAttempts(List<LoginAttempt> loginAttempts, string logFilePath)
         {
             Console.WriteLine("\n=== security analysis in progras ===");
@@ -115,12 +148,12 @@ namespace LoginSecurityMonitoringV2
                 Console.WriteLine("\n--- aplaying the customais rules---");
                 foreach (var rule in customRules)
                 {
-                    string customResult = rule(loginAttempts);
+                    string customResult = rule.RuleAction(loginAttempts);
                     if (!string.IsNullOrEmpty(customResult))
                     {
                         alertFound = true;
                         Console.WriteLine($"[customais rule]: {customResult}");
-                        FileHandler.WriteLog(logFilePath, $"[Custom Rule]: {customResult}");
+                        FileHandler.WriteLog(logFilePath, $"[Custom Rule - {rule.Name}]: {customResult}");
 
                     }
 

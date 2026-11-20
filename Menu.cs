@@ -75,8 +75,8 @@ namespace LoginSecurityMonitoringV2
                     case "3":
                         AddAttempt();
                         break;
-                    case "4";
-                        upDateData();
+                    case "4":
+                        ManageCustomRules();
                             break;
                     case "5":
                         sReport();
@@ -112,6 +112,18 @@ namespace LoginSecurityMonitoringV2
 
                 var searchResults = SecurityAnalyzer.SearchByUsername(attempts, searchUser);
 
+                if (searchResults.Count == 0)
+                {
+                    Console.WriteLine($" no login attempts found");
+                }
+                else
+                {
+                    Console.WriteLine($" matshing attempts found ");
+                    foreach (var item in searchResults)
+                    {
+                        Console.WriteLine(item.ToString());
+                    }
+                }
             }
         }
 
@@ -132,6 +144,7 @@ namespace LoginSecurityMonitoringV2
                 }
                 Console.WriteLine("\n do you went to save the sorted attempts to txt file? y/n");
                 string saveChoice = Console.ReadLine()?.Trim().ToLower();
+
                 if (saveChoice == "y")
                 {
                     foreach (var item in attempts)
@@ -178,9 +191,86 @@ namespace LoginSecurityMonitoringV2
             SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
         }
 
-        private void upDateData()
+        private void ManageCustomRules()
         {
-            
+            Console.WriteLine("\n--- CUSTOM RULES MANAGER ---");
+            Console.WriteLine("1. Add a new custom rule");
+            Console.WriteLine("2. View custom rules");
+            Console.WriteLine("3. Delete a custom rule");
+            Console.Write("Choose an option: ");
+            string subChoice = Console.ReadLine()?.Trim();
+
+            switch (subChoice)
+            {
+                case "1":
+                    Console.Write("Name for this rule: ");
+                    string ruleName = Console.ReadLine();
+
+                    Console.Write("Enter max allowed failed attempts (e.g. 15): ");
+                    if (int.TryParse(Console.ReadLine(), out int maxFailed) && maxFailed >= 0)
+                    {
+                        SecurityAnalyzer.AddCustomRule(ruleName, list =>
+                        {
+                            int totalFailed = list.Count(a => !a.IsSuccessful);
+                            return totalFailed > maxFailed
+                                ? $"Total failed login attempts reached {totalFailed} (limit: {maxFailed})."
+                                : null;
+                        });
+                        Console.WriteLine($"Custom rule '{ruleName}' added.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Please enter a valid non-negative number.");
+                    }
+                    break;
+
+                case "2":
+                    var rules = SecurityAnalyzer.GetCustomRules();
+                    if (rules.Count == 0)
+                    {
+                        Console.WriteLine("No custom rules added yet.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("\n--- Current Custom Rules ---");
+                        for (int i = 0; i < rules.Count; i++)
+                        {
+                            Console.WriteLine($"{i + 1}. {rules[i].Name}");
+                        }
+                    }
+                    break;
+
+                case "3":
+                    var currentRules = SecurityAnalyzer.GetCustomRules();
+                    if (currentRules.Count == 0)
+                    {
+                        Console.WriteLine("No custom rules to delete.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("\n--- Select Rule to Delete ---");
+                        for (int i = 0; i < currentRules.Count; i++)
+                        {
+                            Console.WriteLine($"{i + 1}. {currentRules[i].Name}");
+                        }
+                        Console.Write("Enter rule number: ");
+                        if (int.TryParse(Console.ReadLine(), out int ruleNum) &&
+                            SecurityAnalyzer.RemoveCustomRule(ruleNum - 1))
+                        {
+                            Console.WriteLine("Custom rule deleted successfully.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid rule number.");
+                        }
+                    }
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid option.");
+                    break;
+            }
+
         }
 
 
