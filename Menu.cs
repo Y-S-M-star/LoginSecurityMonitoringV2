@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Net;
 
 namespace LoginSecurityMonitoringV2
 {
@@ -171,22 +172,22 @@ namespace LoginSecurityMonitoringV2
                 while(string.IsNullOrWhiteSpace(username))
                 {
                     Console.write("User name cannot be empty. enter yser name :");
-                    Username = Console.ReadLine()?.Trim();
+                    Username = Console.ReadLine()?.Trim()?? string.Empty;
 
                 }
 
-                Console.WriteLine(" IP addres");
-                string IpAddress = Console.ReadLine();
+                Console.Write("IP address: ");
+                string ipAddress = Console.ReadLine()?.Trim() ?? string.Empty;
                 while (string.IsNullOrWhiteSpace(ipAddress) ||
-               !IPAddress.TryParse(ipAddress, out _) ||
-               !ipAddress.Contains('.'))
+                       !ipAddress.Contains(".") ||
+                       !IPAddress.TryParse(ipAddress, out _))
                 {
-                    Console.Write("Invalid IP address. Enter a valid IPv4 address (e.g. 192.168.1.10): ");
-                    ipAddress = Console.ReadLine()?.Trim();
+                    Console.Write("Invalid IPv4 address. Enter IP address (e.g. 192.168.1.10): ");
+                    ipAddress = Console.ReadLine()?.Trim() ?? string.Empty;
                 }
 
                 Console.WriteLine(" success (true/ false)");
-                bool IsSuccess = bool.Parse(Console.ReadLine());
+                bool IsSuccess;
                 while (!bool.TryParse(Console.ReadLine()?.Trim(), out isSuccess))
                 {
                     Console.Write("Invalid input! Please type 'true' or 'false': ");

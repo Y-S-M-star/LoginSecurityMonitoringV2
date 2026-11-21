@@ -55,7 +55,7 @@ namespace LoginSecurityMonitoringV2
 
             // rule 1: Check for users with 3 or more failed login attempts
 
-            Dictionary<string, int> failedAttemptsCount = new Dictionary<string, int>();
+            Dictionary<string, int> failedAttemptsCount = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var attempt in loginAttempts)
             {
@@ -89,22 +89,38 @@ namespace LoginSecurityMonitoringV2
             // RULE 2 : Check for users with successful login attempts after 3 failed attempts
             foreach (var userkey in failedAttemptsCount.Keys)
             {
-                if (failedAttemptsCount[userkey] >= 3)
+                if(kvp.Value >= 3)
                 {
-                    bool successfulAfterFailed = false;
-                    foreach (var att in loginAttempts)
+                    var userAttemptsOrdered = loginAttempts
+            .Where(a => !string.IsNullOrWhiteSpace(a.Username) &&
+                        a.Username.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(a => a.Timestamp)
+            .ToList();
+
+                    int consecutiveFailures = 0;
+                    bool successAfterThreeFailures = false;
+
+                    foreach (var att in userAttemptsOrdered)
                     {
-                        if (att.Username.Equals(userkey, StringComparison.OrdinalIgnoreCase) && att.IsSuccessful)
+                        if (!att.IsSuccessful)
                         {
-                            successfulAfterFailed = true;
-                            break;
+                            consecutiveFailures++;
+                        }
+                        else
+                        {
+                            if (consecutiveFailures >= 3)
+                            {
+                                successAfterThreeFailures = true;
+                                break;
+                            }
+                            consecutiveFailures = 0;
+
                         }
                     }
-
-                    if (successfulAfterFailed)
+                    if (successAfterThreeFailures)
                     {
                         alertFound = true;
-                        string msg = $"ALERT [DANGER LEVEL 2 ] : User '{userkey}' had successful login attempts after {failedAttemptsCount[userkey]} failed attempts.";
+                        string msg = $"ALERT [DANGER LEVEL 2] : user {kvp.key} login successfully after{consecutiveFailures} failed ";
                         Console.WriteLine(msg);
                         FileHandler.WriteLog(logFilePath, msg);
                     }
