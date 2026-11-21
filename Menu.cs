@@ -168,12 +168,30 @@ namespace LoginSecurityMonitoringV2
             {
                 Console.WriteLine(" user name");
                 string Username = Console.ReadLine();
+                while(string.IsNullOrWhiteSpace(username))
+                {
+                    Console.write("User name cannot be empty. enter yser name :");
+                    Username = Console.ReadLine()?.Trim();
+
+                }
 
                 Console.WriteLine(" IP addres");
                 string IpAddress = Console.ReadLine();
+                while (string.IsNullOrWhiteSpace(ipAddress) ||
+               !IPAddress.TryParse(ipAddress, out _) ||
+               !ipAddress.Contains('.'))
+                {
+                    Console.Write("Invalid IP address. Enter a valid IPv4 address (e.g. 192.168.1.10): ");
+                    ipAddress = Console.ReadLine()?.Trim();
+                }
 
                 Console.WriteLine(" success (true/ false)");
                 bool IsSuccess = bool.Parse(Console.ReadLine());
+                while (!bool.TryParse(Console.ReadLine()?.Trim(), out isSuccess))
+                {
+                    Console.Write("Invalid input! Please type 'true' or 'false': ");
+                }
+
 
                 // create a new object to add to the list 
                 LoginAttempt newAtt = new LoginAttempt(Username, DateTime.Now, IpAddress, IsSuccess);
