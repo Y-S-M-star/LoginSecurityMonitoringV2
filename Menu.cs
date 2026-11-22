@@ -2,13 +2,14 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using System.Net;
+using static LoginSecurityMonitoringV2.iSecurityRule;
 
 namespace LoginSecurityMonitoringV2
 {
-    public  class Menu
+    public class Menu
     {
         private string jsonFilePath;
         private string logFilePath;
@@ -72,13 +73,13 @@ namespace LoginSecurityMonitoringV2
                         break;
                     case "2":
                         SortData();
-                            break;
+                        break;
                     case "3":
                         AddAttempt();
                         break;
                     case "4":
                         ManageCustomRules();
-                            break;
+                        break;
                     case "5":
                         sReport();
                         break;
@@ -159,7 +160,7 @@ namespace LoginSecurityMonitoringV2
 
         private void AddAttempt()
         {
-           
+
             Console.WriteLine("--add a new login attempts --");
             string addAnotherAttempt = "y";
 
@@ -168,11 +169,11 @@ namespace LoginSecurityMonitoringV2
             while (addAnotherAttempt == "y")
             {
                 Console.WriteLine(" user name");
-                string Username = Console.ReadLine();
-                while(string.IsNullOrWhiteSpace(username))
+                string username = Console.ReadLine();
+                while (string.IsNullOrWhiteSpace(username))
                 {
-                    Console.write("User name cannot be empty. enter yser name :");
-                    Username = Console.ReadLine()?.Trim()?? string.Empty;
+                    Console.Write("User name cannot be empty. enter yser name :");
+                    username = Console.ReadLine()?.Trim() ?? string.Empty;
 
                 }
 
@@ -187,7 +188,7 @@ namespace LoginSecurityMonitoringV2
                 }
 
                 Console.WriteLine(" success (true/ false)");
-                bool IsSuccess;
+                bool isSuccess;
                 while (!bool.TryParse(Console.ReadLine()?.Trim(), out isSuccess))
                 {
                     Console.Write("Invalid input! Please type 'true' or 'false': ");
@@ -195,7 +196,7 @@ namespace LoginSecurityMonitoringV2
 
 
                 // create a new object to add to the list 
-                LoginAttempt newAtt = new LoginAttempt(Username, DateTime.Now, IpAddress, IsSuccess);
+                LoginAttempt newAtt = new LoginAttempt(username, DateTime.Now, ipAddress, isSuccess);
                 attempts.Add(newAtt);
                 // coling method from filehandeler to save the new attempt in the json file 
                 FileHandler.SaveJsonData(jsonFilePath, attempts);
@@ -204,7 +205,7 @@ namespace LoginSecurityMonitoringV2
 
                 Console.WriteLine("add another one y/n");
                 addAnotherAttempt = Console.ReadLine()?.Trim().ToLower();
-                
+
             }
             // after finish the analys start
             SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
@@ -219,77 +220,62 @@ namespace LoginSecurityMonitoringV2
             Console.Write("Choose an option: ");
             string subChoice = Console.ReadLine()?.Trim();
 
-            switch (subChoice)
+            if (subChoice == "1")
             {
-                case "1":
-                    Console.Write("Name for this rule: ");
-                    string ruleName = Console.ReadLine();
+                Console.Write("enter the rule number");
+                string ruleName = Console.ReadLine()?.Trim() ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(ruleName))
+                {
+                    ruleName = "Unnamed custom rule";
+                }
+                int maxFailed;
+                Console.Write("enter max allowed failed attempts ");
+                while (!int.TryParse(Console.ReadLine()?.Trim(), out maxFailed) || maxFailed < 0)
+                {
+                    Console.Write("invalid number");
+                }
+                ISecurityRule newRule = new CustomThresholdRule(ruleName, maxFailed);
+                SecurityAnalyzer.AddRule(newRule);
+                Console.WriteLine($"custom rule {newRule.Name} added successfuly");
 
-                    Console.Write("Enter max allowed failed attempts (e.g. 15): ");
-                    if (int.TryParse(Console.ReadLine(), out int maxFailed) && maxFailed >= 0)
-                    {
-                        SecurityAnalyzer.AddCustomRule(ruleName, list =>
-                        {
-                            int totalFailed = list.Count(a => !a.IsSuccessful);
-                            return totalFailed > maxFailed
-                                ? $"Total failed login attempts reached {totalFailed} (limit: {maxFailed})."
-                                : null;
-                        });
-                        Console.WriteLine($"Custom rule '{ruleName}' added.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Please enter a valid non-negative number.");
-                    }
-                    break;
-
-                case "2":
-                    var rules = SecurityAnalyzer.GetCustomRules();
-                    if (rules.Count == 0)
-                    {
-                        Console.WriteLine("No custom rules added yet.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("\n--- Current Custom Rules ---");
-                        for (int i = 0; i < rules.Count; i++)
-                        {
-                            Console.WriteLine($"{i + 1}. {rules[i].Name}");
-                        }
-                    }
-                    break;
-
-                case "3":
-                    var currentRules = SecurityAnalyzer.GetCustomRules();
-                    if (currentRules.Count == 0)
-                    {
-                        Console.WriteLine("No custom rules to delete.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("\n--- Select Rule to Delete ---");
-                        for (int i = 0; i < currentRules.Count; i++)
-                        {
-                            Console.WriteLine($"{i + 1}. {currentRules[i].Name}");
-                        }
-                        Console.Write("Enter rule number: ");
-                        if (int.TryParse(Console.ReadLine(), out int ruleNum) &&
-                            SecurityAnalyzer.RemoveCustomRule(ruleNum - 1))
-                        {
-                            Console.WriteLine("Custom rule deleted successfully.");
-                        }
-                        else
-                        {
-                            Console.WriteLine("Invalid rule number.");
-                        }
-                    }
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid option.");
-                    break;
             }
-
+            else if (subChoice == "2")
+            {
+                var rules = SecurityAnalyzer.GetRules();
+                Console.WriteLine("\nActive Security Rules:");
+                for (int i = 0; i < rules.Count; i++)
+                {
+                    string typeTag = i < 3 ? "[Built-in]" : "[Custom]";
+                    Console.WriteLine($"{i}. {typeTag} {rules[i].Name} - {rules[i].Description}");
+                }
+            }
+            else if (subChoice == "3")
+            {
+                var rules = SecurityAnalyzer.GetRules();
+                if (rules.Count <= 3)
+                {
+                    Console.WriteLine("no custom rule to delet");
+                    return;
+                }
+                Console.WriteLine("rule");
+                for (int i = 3; i < rules.Count; i++)
+                {
+                    Console.WriteLine($"{i}. {rules[i].Name} - {rules[i].Description}");
+                }
+                Console.Write("enter the index of the custom rule to delet");
+                if (int.TryParse(Console.ReadLine()?.Trim(), out int index) && SecurityAnalyzer.RemoveRuleAt(index))
+                {
+                    Console.WriteLine("Custom rule deleted successfully.");
+                }
+                else
+                {
+                    Console.WriteLine("Invalid index");
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid option.");
+            }
         }
 
 
@@ -315,7 +301,7 @@ namespace LoginSecurityMonitoringV2
             else
             {
                 Console.WriteLine("\n all lohin attempts ...");
-                foreach(var item in attempts)
+                foreach (var item in attempts)
                 {
                     Console.WriteLine(item.ToString());
                 }
