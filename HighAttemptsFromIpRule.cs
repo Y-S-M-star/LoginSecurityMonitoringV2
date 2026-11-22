@@ -40,6 +40,5 @@ namespace LoginSecurityMonitoringV2
 
             return alerts;
         }
-
     }
 }
