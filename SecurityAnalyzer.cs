@@ -1,12 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 namespace LoginSecurityMonitoringV2
 {
     internal class SecurityAnalyzer
     {
+        internal const int BuiltInRuleCount = 3;
+
         //registinates security rule 
         private static readonly List<ISecurityRule> _rules = new List<ISecurityRule>
         {
@@ -27,7 +26,7 @@ namespace LoginSecurityMonitoringV2
         // Removes a custom rule
         public static bool RemoveRuleAt(int index)
         {
-            if (index < 3 || index >= _rules.Count) return false;
+            if (index < BuiltInRuleCount || index >= _rules.Count) return false;
             _rules.RemoveAt(index);
             return true;
         }
@@ -45,52 +44,17 @@ namespace LoginSecurityMonitoringV2
                 {
                     alertFound = true;
                     Console.WriteLine(msg);
-                    FileHandler.WriteLog(logFilePath, msg);
+                    string writeError = FileHandler.WriteLog(logFilePath, msg);
+                    if (writeError != null)
+                    {
+                        Console.WriteLine(writeError);
+                    }
                 }
             }
 
             if (!alertFound)
             {
                 Console.WriteLine("No suspicious activity was detected under the current security rules.");
-            }
-        }
-
-        // Searches attempts by username
-        public static List<LoginAttempt> SearchByUsername(List<LoginAttempt> attempts, string targeUesername)
-        {
-            List<LoginAttempt> result = new List<LoginAttempt>();
-
-            if (attempts == null || string.IsNullOrWhiteSpace(targeUesername))
-                return result;
-
-            foreach (var attempt in attempts)
-            {
-                if (!string.IsNullOrWhiteSpace(attempt.Username) &&
-                    attempt.Username.Equals(targeUesername, StringComparison.OrdinalIgnoreCase))
-                {
-                    result.Add(attempt);
-                }
-            }
-            return result;
-        }
-
-        // Sorts attempts by username
-        public static void SortAttemptsByUesrname(List<LoginAttempt> attempts)
-        {
-            if (attempts == null) return;
-
-            int n = attempts.Count;
-            for (int i = 0; i < n - 1; i++)
-            {
-                for (int j = 0; j < n - i - 1; j++)
-                {
-                    if (string.Compare(attempts[j].Username, attempts[j + 1].Username, StringComparison.OrdinalIgnoreCase) > 0)
-                    {
-                        var temp = attempts[j];
-                        attempts[j] = attempts[j + 1];
-                        attempts[j + 1] = temp;
-                    }
-                }
             }
         }
     }

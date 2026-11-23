@@ -1,33 +1,35 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Net;
-using System.Runtime.Remoting.Messaging;
 using System.Text;
-using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 namespace LoginSecurityMonitoringV2
 {
+    internal sealed class DataLoadResult
+    {
+        public List<LoginAttempt> Attempts { get; set; } = new List<LoginAttempt>();
+        public List<string> Warnings { get; } = new List<string>();
+    }
+
     internal class FileHandler
     {
         // Loads and validates login attempts from a JSON file while distinguishing missing vs. malformed files
-        public static List<LoginAttempt> LoadJsonData(string filePath)
+        public static DataLoadResult LoadJsonData(string filePath)
         {
-            var validAttempts = new List<LoginAttempt>();
+            var result = new DataLoadResult();
 
             if (string.IsNullOrWhiteSpace(filePath))
             {
-                Console.WriteLine("Warning: JSON file path is empty.");
-                return validAttempts;
+                result.Warnings.Add("Warning: JSON file path is empty.");
+                return result;
             }
 
             //  File does not exist yet (normal on first run)
             if (!File.Exists(filePath))
             {
-                Console.WriteLine($"Info: JSON file not found at '{filePath}'. Starting with an empty list.");
-                return validAttempts;
+                result.Warnings.Add($"Info: JSON file not found at '{filePath}'. Starting with an empty list.");
+                return result;
             }
 
             try
@@ -36,8 +38,8 @@ namespace LoginSecurityMonitoringV2
 
                 if (string.IsNullOrWhiteSpace(jsonContent))
                 {
-                    Console.WriteLine($"Error: JSON file '{filePath}' is empty or malformed.");
-                    return validAttempts;
+                    result.Warnings.Add($"Error: JSON file '{filePath}' is empty or malformed.");
+                    return result;
                 }
 
                 var serializer = new JavaScriptSerializer();
@@ -45,8 +47,8 @@ namespace LoginSecurityMonitoringV2
 
                 if (rawAttempts == null)
                 {
-                    Console.WriteLine($"Error: JSON file '{filePath}' is malformed and could not be parsed into records.");
-                    return validAttempts;
+                    result.Warnings.Add($"Error: JSON file '{filePath}' is malformed and could not be parsed into records.");
+                    return result;
                 }
 
                 // Validate every individual record before accepting it
@@ -55,25 +57,25 @@ namespace LoginSecurityMonitoringV2
                     var item = rawAttempts[i];
                     if (IsValidAttempt(item, out string reason))
                     {
-                        validAttempts.Add(item);
+                        result.Attempts.Add(item);
                     }
                     else
                     {
-                        Console.WriteLine($"Warning: Skipped invalid record at index {i} ({reason}).");
+                        result.Warnings.Add($"Warning: Skipped invalid record at index {i} ({reason}).");
                     }
                 }
 
-                return validAttempts;
+                return result;
             }
             catch (UnauthorizedAccessException)
             {
-                Console.WriteLine($"Error: Access denied when reading '{filePath}'.");
-                return new List<LoginAttempt>();
+                result.Warnings.Add($"Error: Access denied when reading '{filePath}'.");
+                return result;
             }
             catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
             {
-                Console.WriteLine($"Error: Failed to read or parse JSON file '{filePath}' (Malformed JSON or I/O error): {ex.Message}");
-                return new List<LoginAttempt>();
+                result.Warnings.Add($"Error: Failed to read or parse JSON file '{filePath}' (Malformed JSON or I/O error): {ex.Message}");
+                return result;
             }
         }
 
@@ -92,11 +94,9 @@ namespace LoginSecurityMonitoringV2
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(attempt.IpAddress) ||
-                !attempt.IpAddress.Contains(".") ||
-                !IPAddress.TryParse(attempt.IpAddress, out _))
+            if (!Validator.IsValidIPv4(attempt.IpAddress))
             {
-                reason = $"invalid IP address '{attempt.IpAddress}'";
+                reason = $"invalid IPv4 address '{attempt.IpAddress}'";
                 return false;
             }
 
@@ -111,7 +111,7 @@ namespace LoginSecurityMonitoringV2
         }
 
         // Saves login attempts list back to JSON file in UTF-8
-        public static void SaveJsonData(string filePath, List<LoginAttempt> attempts)
+        public static string SaveJsonData(string filePath, List<LoginAttempt> attempts)
         {
             try
             {
@@ -124,15 +124,16 @@ namespace LoginSecurityMonitoringV2
                 var serializer = new JavaScriptSerializer();
                 string jsonOutput = serializer.Serialize(attempts ?? new List<LoginAttempt>());
                 File.WriteAllText(filePath, jsonOutput, Encoding.UTF8);
+                return null;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error saving JSON data to '{filePath}': {ex.Message}");
+                return $"Error saving JSON data to '{filePath}': {ex.Message}";
             }
         }
 
         // Appends a timestamped entry to the security log file
-        public static void WriteLog(string logFilePath, string message)
+        public static string WriteLog(string logFilePath, string message)
         {
             try
             {
@@ -144,10 +145,11 @@ namespace LoginSecurityMonitoringV2
 
                 string logLine = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}";
                 File.AppendAllText(logFilePath, logLine, Encoding.UTF8);
+                return null;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error writing to log file '{logFilePath}': {ex.Message}");
+                return $"Error writing to log file '{logFilePath}': {ex.Message}";
             }
         }
     }

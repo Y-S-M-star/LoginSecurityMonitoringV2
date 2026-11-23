@@ -1,23 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
 {
-    internal class RepeatedFailedAttemptsRule : ISecurityRule
+    internal class RepeatedFailedAttemptsRule : SecurityRuleBase
     {
         private readonly int _threshold;
 
-        public string Name => "repeated failed attempts";
-        public string Description => $"alerts when a user has {_threshold} or more";
-
         public RepeatedFailedAttemptsRule(int threshold = 3)
+            : base("DANGER LEVEL 1", $"alerts when a user has {threshold} or more failed attempts")
         {
             _threshold = threshold;
         }
-        public List<string> Evaluate(List<LoginAttempt> attempts)
+        protected override List<string> Detect(List<LoginAttempt> attempts)
         {
             var alerts = new List<string>();
             if (attempts == null || attempts.Count == 0) return alerts;
@@ -39,7 +34,7 @@ namespace LoginSecurityMonitoringV2
             {
                 if (kvp.Value >= _threshold)
                 {
-                    alerts.Add($"ALERT [DANGER LEVEL 1]: User '{kvp.Key}' has {kvp.Value} failed login attempts.");
+                    alerts.Add($"User '{kvp.Key}' has {kvp.Value} failed login attempts.");
                 }
 
             }

@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Net;
-using System.Text;
-using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
 namespace LoginSecurityMonitoringV2
 {
     public class Menu
@@ -27,7 +24,13 @@ namespace LoginSecurityMonitoringV2
 
         public void AutoLoadAndAnalyseData()
         {
-            attempts = FileHandler.LoadJsonData(jsonFilePath);
+            DataLoadResult loadResult = FileHandler.LoadJsonData(jsonFilePath);
+            attempts = loadResult.Attempts;
+
+            foreach (string warning in loadResult.Warnings)
+            {
+                Console.WriteLine(warning);
+            }
 
             if (attempts.Count > 0)
             {
@@ -50,7 +53,9 @@ namespace LoginSecurityMonitoringV2
 
             while (!exit)
             {
-                Console.WriteLine(" YOUR LOGIN SECURITY MONITOR");
+                try
+                {
+                    Console.WriteLine(" YOUR LOGIN SECURITY MONITOR");
 
                 Console.WriteLine("chose the number of the opiration you want ");
 
@@ -64,35 +69,39 @@ namespace LoginSecurityMonitoringV2
 
                 string choice = Console.ReadLine();
 
-                switch (choice)
+                    switch (choice)
+                    {
+                        case "1":
+                            SearchData();
+                            break;
+                        case "2":
+                            SortData();
+                            break;
+                        case "3":
+                            AddAttempt();
+                            break;
+                        case "4":
+                            ManageCustomRules();
+                            break;
+                        case "5":
+                            sReport();
+                            break;
+                        case "6":
+                            vAttempts();
+                            break;
+                        case "7":
+                            exit = true;
+                            Console.WriteLine(" thank you for trusting our system");
+                            break;
+
+                        default:
+                            Console.WriteLine("error: the number is not right, chose again!");
+                            break;
+                    }
+                }
+                catch (Exception ex)
                 {
-                    case "1":
-                        SearchData();
-                        break;
-                    case "2":
-                        SortData();
-                        break;
-                    case "3":
-                        AddAttempt();
-                        break;
-                    case "4":
-                        ManageCustomRules();
-                        break;
-                    case "5":
-                        sReport();
-                        break;
-                    case "6":
-                        vAttempts();
-                        break;
-                    case "7":
-                        exit = true;
-                        Console.WriteLine(" thank you for trusting our system");
-                        break;
-
-                    default:
-                        Console.WriteLine("error: the number is not right, chose again!");
-                        break;
-
+                    Console.WriteLine($"Unexpected error: {ex.Message}");
                 }
             }
 
@@ -107,22 +116,62 @@ namespace LoginSecurityMonitoringV2
             }
             else
             {
-                Console.WriteLine("enter the search key-word:");
-                string searchUser = Console.ReadLine();
+                Console.WriteLine(" chose a type of srach");
+                Console.WriteLine("1.search by user name");
+                Console.WriteLine("2.search by IP adress");
+                string searchType = Console.ReadLine()?.Trim();
 
-                var searchResults = SecurityAnalyzer.SearchByUsername(attempts, searchUser);
+                
 
-                if (searchResults.Count == 0)
+                if (searchType == "1")
                 {
-                    Console.WriteLine($" no login attempts found");
+                    Console.WriteLine("enter the user name:");
+                    string searchUser = Console.ReadLine();
+
+                    var searchResults = SearchService.SearchByUsername(attempts, searchUser);
+
+                    if (searchResults.Count == 0)
+                    {
+                        Console.WriteLine($" no login attempts found");
+                    }
+                    else
+                    {
+                        Console.WriteLine($" matshing attempts found ");
+                        foreach (var item in searchResults)
+                        {
+                            Console.WriteLine(item.ToString());
+                        }
+                    }
+                }
+                else if (searchType == "2")
+                {
+                    Console.WriteLine("enter the IP adress");
+                    string searchByIpAddress = Console.ReadLine()?.Trim() ?? string.Empty;
+
+                    if (!Validator.IsValidIPv4(searchByIpAddress))
+                    {
+                        Console.WriteLine("Invalid IPv4 address.");
+                    }
+                    else
+                    {
+                        var searchResults = SearchService.SearchByIpAddress(attempts, searchByIpAddress);
+                        if (searchResults.Count == 0)
+                        {
+                            Console.WriteLine("no login attempts found");
+                        }
+                        else
+                        {
+                            Console.WriteLine("matching attempts:");
+                            foreach (var item in searchResults)
+                            {
+                                Console.WriteLine(item.ToString());
+                            }
+                        }
+                    }
                 }
                 else
                 {
-                    Console.WriteLine($" matshing attempts found ");
-                    foreach (var item in searchResults)
-                    {
-                        Console.WriteLine(item.ToString());
-                    }
+                    Console.WriteLine(" the number is not valid!");
                 }
             }
         }
@@ -135,8 +184,26 @@ namespace LoginSecurityMonitoringV2
             }
             else
             {
-                SecurityAnalyzer.SortAttemptsByUesrname(attempts);
-                Console.WriteLine("attempts successfuly sorted");
+                Console.WriteLine("Choose sort type:");
+                Console.WriteLine("1. Sort by date");
+                Console.WriteLine("2. Sort by login attempts number");
+                string sortChoice = Console.ReadLine()?.Trim();
+
+                if (sortChoice == "1")
+                {
+                    SortService.SortByDate(attempts);
+                    Console.WriteLine("Attempts successfully sorted by date.");
+                }
+                else if (sortChoice == "2")
+                {
+                    SortService.SortByLoginAttemptCount(attempts);
+                    Console.WriteLine("Attempts successfully sorted by login attempts number.");
+                }
+                else
+                {
+                    Console.WriteLine("The sort choice is not valid.");
+                    return;
+                }
 
                 foreach (var item in attempts)
                 {
@@ -147,11 +214,13 @@ namespace LoginSecurityMonitoringV2
 
                 if (saveChoice == "y")
                 {
+                    string writeError = null;
                     foreach (var item in attempts)
                     {
-                        FileHandler.WriteLog(logFilePath, $"[SORTED ATTEMPT] {item}");
+                        writeError = FileHandler.WriteLog(logFilePath, $"[SORTED ATTEMPT] {item}");
+                        if (writeError != null) break;
                     }
-                    Console.WriteLine("Sorted attempts saved to the log file successfully.");
+                    Console.WriteLine(writeError ?? "Sorted attempts saved to the log file successfully.");
                 }
             }
         }
@@ -177,9 +246,7 @@ namespace LoginSecurityMonitoringV2
 
                 Console.Write("IP address: ");
                 string ipAddress = Console.ReadLine()?.Trim() ?? string.Empty;
-                while (string.IsNullOrWhiteSpace(ipAddress) ||
-                       !ipAddress.Contains(".") ||
-                       !IPAddress.TryParse(ipAddress, out _))
+                while (!Validator.IsValidIPv4(ipAddress))
                 {
                     Console.Write("Invalid IPv4 address. Enter IP address (e.g. 192.168.1.10): ");
                     ipAddress = Console.ReadLine()?.Trim() ?? string.Empty;
@@ -197,7 +264,11 @@ namespace LoginSecurityMonitoringV2
                 LoginAttempt newAtt = new LoginAttempt(username, DateTime.Now, ipAddress, isSuccess);
                 attempts.Add(newAtt);
                 // coling method from filehandeler to save the new attempt in the json file 
-                FileHandler.SaveJsonData(jsonFilePath, attempts);
+                string saveError = FileHandler.SaveJsonData(jsonFilePath, attempts);
+                if (saveError != null)
+                {
+                    Console.WriteLine(saveError);
+                }
                 // confirming message
                 Console.WriteLine("new attepmt added ");
 
@@ -243,20 +314,20 @@ namespace LoginSecurityMonitoringV2
                 Console.WriteLine("\nActive Security Rules:");
                 for (int i = 0; i < rules.Count; i++)
                 {
-                    string typeTag = i < 3 ? "[Built-in]" : "[Custom]";
+                    string typeTag = i < SecurityAnalyzer.BuiltInRuleCount ? "[Built-in]" : "[Custom]";
                     Console.WriteLine($"{i}. {typeTag} {rules[i].Name} - {rules[i].Description}");
                 }
             }
             else if (subChoice == "3")
             {
                 var rules = SecurityAnalyzer.GetRules();
-                if (rules.Count <= 3)
+                if (rules.Count <= SecurityAnalyzer.BuiltInRuleCount)
                 {
                     Console.WriteLine("no custom rule to delet");
                     return;
                 }
                 Console.WriteLine("rule");
-                for (int i = 3; i < rules.Count; i++)
+                for (int i = SecurityAnalyzer.BuiltInRuleCount; i < rules.Count; i++)
                 {
                     Console.WriteLine($"{i}. {rules[i].Name} - {rules[i].Description}");
                 }
