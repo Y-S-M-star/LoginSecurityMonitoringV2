@@ -186,7 +186,8 @@ namespace LoginSecurityMonitoringV2
             {
                 Console.WriteLine("Choose sort type:");
                 Console.WriteLine("1. Sort by date");
-                Console.WriteLine("2. Sort by login attempts number");
+                Console.WriteLine("2. Sort by username");
+                Console.WriteLine("3. Sort by failed attempts number");
                 string sortChoice = Console.ReadLine()?.Trim();
 
                 if (sortChoice == "1")
@@ -196,8 +197,13 @@ namespace LoginSecurityMonitoringV2
                 }
                 else if (sortChoice == "2")
                 {
-                    SortService.SortByLoginAttemptCount(attempts);
-                    Console.WriteLine("Attempts successfully sorted by login attempts number.");
+                    SortService.SortByUsername(attempts);
+                    Console.WriteLine("Attempts successfully sorted by username.");
+                }
+                else if (sortChoice == "3")
+                {
+                    SortService.SortByFailedAttemptCount(attempts);
+                    Console.WriteLine("Attempts successfully sorted by failed attempts number.");
                 }
                 else
                 {
