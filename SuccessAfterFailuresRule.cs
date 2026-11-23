@@ -7,12 +7,13 @@ using System.Threading.Tasks;
 namespace LoginSecurityMonitoringV2
 {
     //  detects a successful login after a set number of consecutive failed attempts 
-    internal class SuccessAfterFailuresRule
+    internal class SuccessAfterFailuresRule : ISecurityRule
     {
         // min number of faild attempts 
         private readonly int _consecutiveFailureThreshold;
 
         public string Name => "success after failures";
+        public string Description => $"alerts when a user succeeds after {_consecutiveFailureThreshold} or more consecutive failures";
         
 
         // start when there is 3 failed

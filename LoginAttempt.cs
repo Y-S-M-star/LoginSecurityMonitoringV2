@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
 {
-    internal class LoginAttempt
+    public class LoginAttempt
     {
         // Properties to store login attempt details
         public string Username { get; set; }

@@ -6,11 +6,12 @@ using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
 {
-    internal class CustomThresholdRule
+    internal class CustomThresholdRule : ISecurityRule
     {
         private readonly int _maxFailedAttempts;
 
         public string Name { get; }
+        public string Description => $"alerts when total failed attempts exceed {_maxFailedAttempts}";
         
         public CustomThresholdRule(string name, int maxFailedAttempts)
         {

@@ -6,27 +6,27 @@ using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
 {
-    internal class RepeatedFailedAttemptsRule : iSecurityRule
+    internal class RepeatedFailedAttemptsRule : ISecurityRule
     {
         private readonly int _threshold;
 
         public string Name => "repeated failed attempts";
-        public string Description => $"alerts when a user has{_threshold} or more";
+        public string Description => $"alerts when a user has {_threshold} or more";
 
-        public RepeatedFailedAttemptsRule (int threshold = 3)
+        public RepeatedFailedAttemptsRule(int threshold = 3)
         {
             _threshold = threshold;
         }
-        public List<string> Evaluation(List<LoginAttempt> attempts)
+        public List<string> Evaluate(List<LoginAttempt> attempts)
         {
             var alerts = new List<string>();
             if (attempts == null || attempts.Count == 0) return alerts;
 
             var failedByUser = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
-            foreach( var attempt in attempts)
+            foreach (var attempt in attempts)
             {
-                if(!attempt.IsSuccessful && !string.IsNullOrWhiteSpace(attempt.Username))
+                if (!attempt.IsSuccessful && !string.IsNullOrWhiteSpace(attempt.Username))
                 {
                     if (failedByUser.ContainsKey(attempt.Username))
                         failedByUser[attempt.Username]++;
@@ -39,14 +39,12 @@ namespace LoginSecurityMonitoringV2
             {
                 if (kvp.Value >= _threshold)
                 {
-                    alerts.Add($"ALERT[ DANGER LEVEL 1]: user {user}succeeded at {att.Timestamp:yyyy-MM-dd HH:mm:ss} after {consecutiveFailures} failed");
-                    break;
-
+                    alerts.Add($"ALERT [DANGER LEVEL 1]: User '{kvp.Key}' has {kvp.Value} failed login attempts.");
                 }
-                consecutiveFailures = 0;
 
             }
-        } 
+            return alerts;
+        }
     }
-    return alerts ;
 }
+

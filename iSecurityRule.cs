@@ -6,16 +6,11 @@ using System.Threading.Tasks;
 
 namespace LoginSecurityMonitoringV2
 {
-    internal class iSecurityRule
+    public interface ISecurityRule
     {
-        public interface iSecurityRule
-        {
-            string Nmame { get; }
-            string Description { get; }
+        string Name { get; }
+        string Description { get; }
 
-            ///
-
-            list<string> Evaluate(List<LoginAttempt> attempts);
-        }
+        List<string> Evaluate(List<LoginAttempt> attempts);
     }
 }
