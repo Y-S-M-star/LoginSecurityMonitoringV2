@@ -9,6 +9,7 @@ namespace LoginSecurityMonitoringV2
         private string jsonFilePath;
         private string logFilePath;
         private List<LoginAttempt> attempts;
+        private List<string> loadWarnings;
 
 
         // constructor to prepar paths and the empty list
@@ -17,6 +18,7 @@ namespace LoginSecurityMonitoringV2
             jsonFilePath = jsonPath;
             logFilePath = logPath;
             attempts = new List<LoginAttempt>();
+            loadWarnings = new List<string>();
 
             AutoLoadAndAnalyseData();
 
@@ -26,20 +28,11 @@ namespace LoginSecurityMonitoringV2
         {
             DataLoadResult loadResult = FileHandler.LoadJsonData(jsonFilePath);
             attempts = loadResult.Attempts;
-
-            foreach (string warning in loadResult.Warnings)
-            {
-                Console.WriteLine(warning);
-            }
+            loadWarnings = loadResult.Warnings;
 
             if (attempts.Count > 0)
             {
                 Console.WriteLine($"Succefully auto-loaded {attempts.Count} login records.");
-
-                // runing the automatic analyses
-                Console.WriteLine("DATA ANALYSIS ...");
-                SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
-                Console.WriteLine("");
             }
             else
             {
@@ -59,37 +52,41 @@ namespace LoginSecurityMonitoringV2
 
                 Console.WriteLine("chose the number of the opiration you want ");
 
-                Console.WriteLine("1.SEARCH ATTEMPTS");
-                Console.WriteLine("2.SORT ATTEMPTS");
-                Console.WriteLine("3.ADD NEW ATTEMPT");
-                Console.WriteLine("4.ADD CUSTOM RULE");
-                Console.WriteLine("5.VIEW THE SECURITY REPORT");
-                Console.WriteLine("6.VIEW ALL ATTEMPTS");
-                Console.WriteLine("7.EXIT");
+                Console.WriteLine("1. LOAD LOGIN DATA");
+                Console.WriteLine("2.SEARCH ATTEMPTS");
+                Console.WriteLine("3.SORT ATTEMPTS");
+                Console.WriteLine("4.ADD NEW ATTEMPT");
+                Console.WriteLine("5.ADD CUSTOM RULE");
+                Console.WriteLine("6.VIEW THE SECURITY REPORT");
+                Console.WriteLine("7.VIEW ALL ATTEMPTS");
+                Console.WriteLine("8.EXIT");
 
                 string choice = Console.ReadLine();
 
                     switch (choice)
                     {
                         case "1":
-                            SearchData();
+                            LoadLoginData();
                             break;
                         case "2":
-                            SortData();
+                            SearchData();
                             break;
                         case "3":
-                            AddAttempt();
+                            SortData();
                             break;
                         case "4":
-                            ManageCustomRules();
+                            AddAttempt();
                             break;
                         case "5":
-                            sReport();
+                            ManageCustomRules();
                             break;
                         case "6":
-                            vAttempts();
+                            sReport();
                             break;
                         case "7":
+                            vAttempts();
+                            break;
+                        case "8":
                             exit = true;
                             Console.WriteLine(" thank you for trusting our system");
                             break;
@@ -105,6 +102,22 @@ namespace LoginSecurityMonitoringV2
                 }
             }
 
+        }
+
+        private void LoadLoginData()
+        {
+            DataLoadResult loadResult = FileHandler.LoadJsonData(jsonFilePath);
+            attempts = loadResult.Attempts;
+            loadWarnings = loadResult.Warnings;
+
+            if (attempts.Count > 0)
+            {
+                Console.WriteLine($"Successfully loaded {attempts.Count} login records.");
+            }
+            else
+            {
+                Console.WriteLine("No login records found.");
+            }
         }
 
         private void SearchData()
@@ -356,6 +369,11 @@ namespace LoginSecurityMonitoringV2
 
         private void sReport()
         {
+            foreach (string warning in loadWarnings)
+            {
+                Console.WriteLine(warning);
+            }
+
             if (attempts.Count == 0)
             {
                 Console.WriteLine("No data available ");
