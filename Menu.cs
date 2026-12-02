@@ -52,41 +52,45 @@ namespace LoginSecurityMonitoringV2
 
                 Console.WriteLine("chose the number of the opiration you want ");
 
-                Console.WriteLine("1. LOAD LOGIN DATA");
-                Console.WriteLine("2.SEARCH ATTEMPTS");
-                Console.WriteLine("3.SORT ATTEMPTS");
-                Console.WriteLine("4.ADD NEW ATTEMPT");
-                Console.WriteLine("5.ADD CUSTOM RULE");
-                Console.WriteLine("6.VIEW THE SECURITY REPORT");
-                Console.WriteLine("7.VIEW ALL ATTEMPTS");
-                Console.WriteLine("8.EXIT");
+                Console.WriteLine("1. ANALYZE DATA");
+                Console.WriteLine("2. LOAD LOGIN DATA");
+                Console.WriteLine("3. SEARCH ATTEMPTS");
+                Console.WriteLine("4. SORT ATTEMPTS");
+                Console.WriteLine("5. ADD NEW ATTEMPT");
+                Console.WriteLine("6. ADD CUSTOM RULE");
+                Console.WriteLine("7. VIEW THE SECURITY REPORT");
+                Console.WriteLine("8. VIEW ALL ATTEMPTS");
+                Console.WriteLine("9. EXIT");
 
                 string choice = Console.ReadLine();
 
                     switch (choice)
                     {
                         case "1":
-                            LoadLoginData();
+                            AnalyzeData();
                             break;
                         case "2":
-                            SearchData();
+                            LoadLoginData();
                             break;
                         case "3":
-                            SortData();
+                            SearchData();
                             break;
                         case "4":
-                            AddAttempt();
+                            SortData();
                             break;
                         case "5":
-                            ManageCustomRules();
+                            AddAttempt();
                             break;
                         case "6":
-                            sReport();
+                            ManageCustomRules();
                             break;
                         case "7":
-                            vAttempts();
+                            sReport();
                             break;
                         case "8":
+                            vAttempts();
+                            break;
+                        case "9":
                             exit = true;
                             Console.WriteLine(" thank you for trusting our system");
                             break;
@@ -102,6 +106,17 @@ namespace LoginSecurityMonitoringV2
                 }
             }
 
+        }
+
+        private void AnalyzeData()
+        {
+            if (attempts.Count == 0)
+            {
+                Console.WriteLine("No data available for analysis.");
+                return;
+            }
+
+            SecurityAnalyzer.AnalyzeLoginAttempts(attempts, logFilePath);
         }
 
         private void LoadLoginData()

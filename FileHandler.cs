@@ -10,7 +10,6 @@ namespace LoginSecurityMonitoringV2
 {
     internal sealed class DataLoadResult
     {
-        public static DataLoadResult FileHandler { get; internal set; }
         public List<LoginAttempt> Attempts { get; set; } = new List<LoginAttempt>();
         public List<string> Warnings { get; } = new List<string>();
     }
