@@ -36,7 +36,7 @@ namespace LoginSecurityMonitoringV2
             // Flag any IP address whose attempt count strictly exceeds the configured maximum
             foreach (var kvp in countByIp)
             {
-                if (kvp.Value > _maxAttemptsPerIp)
+                if (kvp.Value >= _maxAttemptsPerIp)
                 {
                     alerts.Add($"IP '{kvp.Key}' made {kvp.Value} attempts (Reason: exceeded limit of {_maxAttemptsPerIp}).");
                 }
