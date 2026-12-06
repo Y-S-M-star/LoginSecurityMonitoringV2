@@ -458,16 +458,9 @@ It counts both successful and failed login attempts.
 
   
 
-An alert is generated when the number of attempts is equile or more than ten: 
+An alert is generated when the number of attempts is equile or more than ten 
 
   
-
-```text 
-
-attempt count >= 10 
-
-``` 
-
   
 
 ### 4. CustomThresholdRule 
@@ -504,9 +497,7 @@ Custom rules can be:
 
   
 
-Custom rules are stored in memory only and are lost when the application closes. 
-
-``` 
+Custom rules are stored in memory only and are lost when the application closes.  
 
   
 
