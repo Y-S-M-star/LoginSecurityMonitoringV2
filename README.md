@@ -7,7 +7,7 @@ LoginSecurityMonitoringV2 is a C# console application developed using .NET Frame
 
 
 
-## 4. How to Use 
+## 2. How to Use 
 
   
 1. Clone the repository: 
@@ -124,7 +124,7 @@ Closes the application.
 
   
 
-## 7. Design Choices 
+## 3. Design Choices 
 
   
 
@@ -450,7 +450,7 @@ The rule:
 
   
 
-This is a built-in rule with a default limit of ten attempts per IP address. 
+This is a built-in rule with a  limit of ten attempts per IP address. 
 
   
 
@@ -458,13 +458,13 @@ It counts both successful and failed login attempts.
 
   
 
-An alert is generated when the number of attempts is strictly greater than ten: 
+An alert is generated when the number of attempts is equile or more than ten: 
 
   
 
 ```text 
 
-attempt count > 10 
+attempt count >= 10 
 
 ``` 
 
