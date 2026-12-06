@@ -10,18 +10,13 @@ LoginSecurityMonitoringV2 is a C# console application developed using .NET Frame
 ## 4. How to Use 
 
   
-
 1. Clone the repository: 
 
-  
 2. Open the cloned repository folder. 
-
-  
 
 3. Open the solution file: 
 
   
-
    ```text 
 
    LoginSecurityMonitoringV2.slnx 
@@ -511,46 +506,6 @@ Custom rules can be:
 
 Custom rules are stored in memory only and are lost when the application closes. 
 
-  
-
-## 9. Data Format 
-
-  
-
-The current `Login.json` file uses the following format: 
-
-  
-
-```json 
-
-[ 
-
-  { 
-
-    "username": "Adam Smith", 
-
-    "dateTime": "2026-10-01 08:10:00", 
-
-    "IP": "192.0.2.11", 
-
-    "login": "Success" 
-
-  }, 
-
-  { 
-
-    "username": "Oliver Taylor", 
-
-    "dateTime": "2026-10-02 10:20:00", 
-
-    "IP": "192.0.2.19", 
-
-    "login": "Failed" 
-
-  } 
-
-] 
-
 ``` 
 
   
@@ -573,31 +528,7 @@ The current `Login.json` file uses the following format:
 
   
 
-The loader also accepts alternative field names, including: 
-
-  
-
-- `Username` 
-
-- `username` 
-
-- `IpAddress` 
-
-- `IP` 
-
-- `ip` 
-
-- `Timestamp` 
-
-- `dateTime` 
-
-- `datetime` 
-
-- `login` 
-
-- `Login` 
-
-  
+The loader also accepts alternative field names. 
 
 The login status can also be represented using: 
 
