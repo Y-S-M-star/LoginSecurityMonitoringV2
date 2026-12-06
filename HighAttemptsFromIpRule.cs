@@ -33,7 +33,7 @@ namespace LoginSecurityMonitoringV2
                 }
             }
 
-            // Flag any IP address whose attempt count strictly exceeds the configured maximum
+
             foreach (var kvp in countByIp)
             {
                 if (kvp.Value >= _maxAttemptsPerIp)
