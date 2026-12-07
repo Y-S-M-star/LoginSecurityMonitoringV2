@@ -3,48 +3,30 @@
 
 ## 1. Overview 
 
-LoginSecurityMonitoringV2 is a C# console application developed using .NET Framework 4.7.2. The system loads login-attempt records from a JSON file, validates the data, and analyses the records to detect suspicious login activity. 
+login security monitor is a C# console devloped by NET freamwork.
+it is a system able to loads login attempts from a json file and validates the login attempts data such as username, IP... .Also, able to analys the data loaded to detect any suspicious activitys.  
 
+## 2. How to Use  
 
-
-## 2. How to Use 
-
-  
-1. Clone the repository: 
-
-2. Open the cloned repository folder. 
-
-3. Open the solution file: 
-
-  
-   ```text 
-
-   LoginSecurityMonitoringV2.slnx 
-
-   ``` 
+1. Open the solution file: LoginSecurityMonitoringV2.slnx 
 
   
 
-4. Restore the NuGet packages. 
+2. Restore the NuGet packages. 
 
   
 
-5. Set the console project `sc-analys-2007` as the startup project if necessary. 
+3. Set up the `sc-analys-2007` as the startup project. 
+
+  
+4. Build the solution. 
 
   
 
-6. Build the solution. 
+5. Select Start. 
 
-  
 
-7. Select **Start**. 
-
-  
-
-8. Enter the number of the required operation in the console menu. 
-
-  
-
+6. Enter the number of the operation needed in the console.
 
   
 
@@ -58,75 +40,56 @@ The current menu contains the following options:
 
 Runs all active security rules against the login attempts currently loaded in memory. Detected alerts are displayed in the console and written to `security_log.txt`. 
 
-  
 
-### 2. Load Login Data 
 
-  
+### 2. load login data
 
-Loads `Login.json` again and replaces the current in-memory list with the valid records found in the file. 
+Load 'login.json' agian and replace the cuurent file in the list  
 
-  
 
-### 3. Search Attempts 
+  ### 3. search attempts 
 
-  
+  service to search login attempts by username or ip 
 
-Searches login attempts by username or IP address. 
 
-  
 
-### 4. Sort Attempts 
+  ### 4. Sort attempts
 
-  
+  service to sort data beased on the date, username or by failed attempts 
 
-Sorts attempts by date, username, or the number of failed attempts. 
 
-  
+  ### 5. add a new attempts
 
-### 5. Add New Attempt 
+  allows the user to add a new attempt from the console and save it in the json file 
 
-  
 
-Allows the user to enter a username, IP address, and login status, then saves the new attempt to `Login.json`. 
+  ## 6. add custom rule 
 
-  
+  allow the user to add a new security rule to the analyser. also view all the security rules or delet(user able to delet only the custom rules)
 
-### 6. Add Custom Rule 
 
-  
 
-Allows the user to add, view, or delete custom security rules. 
+  ## 7. view the sceruty report 
 
-  
+  reprisante the warnings from the securit ruls and save it in a txt file 
 
-### 7. View the Security Report 
 
-  
+## 8. view all thw attempts 
 
-Displays loading warnings and evaluates all active security rules. Alerts are displayed in the console and appended to `security_log.txt`. 
-
-  
-
-### 8. View All Attempts 
-
-  
-
-Displays all valid login attempts currently stored in memory. 
-
+reprisante all the login attempts has been loaded from the json file and from the memory  in the console 
   
 
 ### 9. Exit 
 
-  
 
 Closes the application. 
 
   
 
+
+
 ## 3. Design Choices 
 
-  
 
 ### Object-Oriented Programming 
 
@@ -136,7 +99,7 @@ Closes the application.
 
   
 
-The following classes inherit from `SecurityRuleBase`: 
+The following classes inherit from SecurityRuleBase: 
 
   
 
@@ -150,13 +113,12 @@ The following classes inherit from `SecurityRuleBase`:
 
   
 
-`SecurityRuleBase` contains common properties such as `Name` and `Description`, as well as common evaluation logic. This avoids repeating the same code in every security rule. 
+  security base contains commen properties, and evaluation logic. to avoid repeating the code in the rules
 
   
 
 #### Interface 
 
-  
 
 `ISecurityRule` defines the common contract for all rules: 
 
@@ -218,7 +180,7 @@ This allows built-in and custom rules to be evaluated through the same method ca
 
   
 
-Each class hides its internal implementation: 
+Each class hides its own internal implementation: 
 
   
 
@@ -242,9 +204,7 @@ Each class hides its internal implementation:
 
   
 
-The remaining logic is separated into specialised classes. This follows the Single Responsibility Principle and makes the code easier to test and maintain. 
-
-  
+The rest of the system logic will be seoarated on multiple classes
 
 ### Design Patterns 
 
@@ -264,13 +224,13 @@ The `Evaluate` method defines the common process:
 
 1. Check whether login attempts exist. 
 
-2. Call the rule-specific `Detect` method. 
+2. Call the rule-specific Detecting method. 
 
 3. Format the generated alerts with the rule name. 
 
   
 
-Each child rule implements its own `Detect` method. 
+Each child rule aply its own Detecting method. 
 
   
 
@@ -282,11 +242,10 @@ The security rules work as interchangeable strategies.
 
   
 
-`ISecurityRule` defines the common interface, while each security rule provides a different detection strategy. `SecurityAnalyzer` can execute all rules through the same interface. 
+ISecurityRule defines the common interface, while each security rule provides a different detection strategy. SecurityAnalyzer can execute all rules through the same interface. 
 
   
-
-This makes it possible to add new rule types without changing the main analysis process. 
+this makes adding a new rule easy and no need th change main analys process. 
 
   
 
@@ -298,21 +257,17 @@ The project uses the following data structures:
 
   
 
-- `List<LoginAttempt>` to store all login attempts. 
+- `List<LoginAttempt>` store all login attempts. 
 
-- `List<ISecurityRule>` to store active security rules. 
+- `List<ISecurityRule>` store the security rules. 
 
-- `List<string>` to store warnings and alerts. 
+- `List<string>` store alerts. 
 
-- `Dictionary<string, int>` to count failed attempts by username. 
+- `Dictionary<string, int>` count failed attempts by username. 
 
-- `Dictionary<string, int>` to count attempts by IP address. 
+- `Dictionary<string, int>` count attempts by IP address. 
 
-- `Dictionary<string, object>` to temporarily represent raw JSON records. 
-
-  
-
-### Algorithms 
+- `Dictionary<string, object>` temporarily represent JSON records. 
 
   
 
@@ -322,19 +277,6 @@ The project uses the following data structures:
 
 The project uses linear search for usernames and IP addresses. 
 
-  
-
-Time complexity: 
-
-  
-
-```text 
-
-O(n) 
-
-``` 
-
-  
 
 This was selected because the application stores the data in an in-memory list. 
 
@@ -344,7 +286,7 @@ This was selected because the application stores the data in an in-memory list.
 
   
 
-The project uses Selection Sort to sort by: 
+The project sort by: 
 
   
 
@@ -356,69 +298,18 @@ The project uses Selection Sort to sort by:
 
   
 
-Time complexity: 
-
-  
-
-```text 
-
-O(n²) 
-
-``` 
-
-  
-
-Selection Sort was chosen because it is simple to implement and demonstrates the sorting algorithm directly. 
-
-  
-
 #### Security Analysis 
 
   
 
-Dictionaries are used to count failed attempts per username and total attempts per IP address. 
+Dictionaries are used to count failed attempts for each  username and total attempts for each IP.
+
 
   
 
-The average complexity of these counting operations is: 
+- The user selects Analyze Data 
 
-  
-
-```text 
-
-O(n) 
-
-``` 
-
-  
-
-## 8. Security Rules 
-
-  
-
-### 1. RepeatedFailedAttemptsRule 
-
-  
-
-This is a built-in rule created automatically by `SecurityAnalyzer`. 
-
-  
-
-The default threshold is three failed attempts. 
-
-  
-
-The rule counts failed attempts for each username. An alert is generated when a user has three or more failed attempts. 
-
-  
-
-The rule is executed when: 
-
-  
-
-- The user selects `Analyze Data`. 
-
-- The user selects `View the Security Report`. 
+- The user selects View the Security Report 
 
 - A new attempt is added and the analysis starts. 
 
