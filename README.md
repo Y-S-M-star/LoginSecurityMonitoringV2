@@ -226,8 +226,7 @@ The `Evaluate` method defines the common process:
 
 2. Call the rule-specific Detecting method. 
 
-3. Format the generated alerts with the rule name. 
-
+3. Format alerts generated with rule name. 
   
 
 Each child rule aply its own Detecting method. 
@@ -238,11 +237,10 @@ Each child rule aply its own Detecting method.
 
   
 
-The security rules work as interchangeable strategies. 
+The security rules are simply interchangeable strategies. 
 
   
-
-ISecurityRule defines the common interface, while each security rule provides a different detection strategy. SecurityAnalyzer can execute all rules through the same interface. 
+ISecurityRule is the common interface and each security rule implements a different detection strategy. SecurityAnalyzer can run all rules from the same interface. 
 
   
 this makes adding a new rule easy and no need th change main analys process. 
@@ -253,7 +251,7 @@ this makes adding a new rule easy and no need th change main analys process.
 
   
 
-The project uses the following data structures: 
+The following data structures are used in the project: 
 
   
 
@@ -302,10 +300,7 @@ The project sort by:
 
   
 
-Dictionaries are used to count failed attempts for each  username and total attempts for each IP.
-
-
-  
+Dictionaries keep a count of the failed attempts per username and the total attempts per IP
 
 - The user selects Analyze Data 
 
